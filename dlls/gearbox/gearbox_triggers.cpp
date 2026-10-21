@@ -326,17 +326,33 @@ class CTriggerPlayerFreeze : public CBaseDelay
 public:
 	void Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value );
 	int ObjectCaps( void ) { return CBaseDelay::ObjectCaps() & ~FCAP_ACROSS_TRANSITION; }
+
+	virtual int Save( CSave &save );
+	virtual int Restore( CRestore &restore );
+	static TYPEDESCRIPTION m_SaveData[];
+
+	// the trigger's own toggle state: its first use always freezes. Flipping the player's FL_FROZEN instead
+	// unfroze the player in the of7a0 ending, since of6a5 freezes the player (exitfreeze) before the level change.
+	BOOL m_fFrozen;
 };
 
 LINK_ENTITY_TO_CLASS( trigger_playerfreeze, CTriggerPlayerFreeze )
+
+TYPEDESCRIPTION CTriggerPlayerFreeze::m_SaveData[] =
+{
+	DEFINE_FIELD( CTriggerPlayerFreeze, m_fFrozen, FIELD_BOOLEAN ),
+};
+
+IMPLEMENT_SAVERESTORE( CTriggerPlayerFreeze, CBaseDelay )
 
 void CTriggerPlayerFreeze::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
 {
 	if( !pActivator || !pActivator->IsPlayer() )
 		pActivator = CBaseEntity::Instance( g_engfuncs.pfnPEntityOfEntIndex( 1 ) );
 
-	if( pActivator && (pActivator->pev->flags & FL_FROZEN) )
-		( (CBasePlayer *)( (CBaseEntity *)pActivator ) )->EnableControl( TRUE );
-	else
-		( (CBasePlayer *)( (CBaseEntity *)pActivator ) )->EnableControl( FALSE );
+	if( !pActivator || !pActivator->IsPlayer() )
+		return;
+
+	m_fFrozen = !m_fFrozen;
+	( (CBasePlayer *)pActivator )->EnableControl( !m_fFrozen );
 }
