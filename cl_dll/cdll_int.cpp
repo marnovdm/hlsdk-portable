@@ -153,6 +153,12 @@ void DLLEXPORT HUD_PlayerMove( struct playermove_s *ppmove, int server )
 	PM_Move( ppmove, server );
 }
 
+/* the sidecar version these callbacks expect (without this export the engine hands out version 1 records) */
+extern "C" uint32_t DLLEXPORT VR_UsercmdSidecarVersion( void )
+{
+	return VR_USERCMD_SIDECAR_VERSION;
+}
+
 extern "C" void DLLEXPORT VR_BeginPMUsercmdSidecar( const vr_usercmd_sidecar_t *sample )
 {
 	PM_VRBeginUsercmdSidecar( sample );
