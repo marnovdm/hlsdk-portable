@@ -34,6 +34,12 @@ extern "C" char PM_FindTextureType( const char *name );
 extern "C" void PM_VRBeginUsercmdSidecar( const vr_usercmd_sidecar_t *sample );
 extern "C" void PM_VREndUsercmdSidecar( void );
 
+/* the sidecar version these callbacks expect (without this export the engine hands out version 1 records) */
+extern "C" VR_USERCMD_SIDECAR_EXPORT uint32_t VR_USERCMD_SIDECAR_CALL VR_UsercmdSidecarVersion( void )
+{
+	return VR_USERCMD_SIDECAR_VERSION;
+}
+
 extern "C" VR_USERCMD_SIDECAR_EXPORT void VR_USERCMD_SIDECAR_CALL VR_BeginPMUsercmdSidecar( const vr_usercmd_sidecar_t *sample )
 {
 	PM_VRBeginUsercmdSidecar( sample );
